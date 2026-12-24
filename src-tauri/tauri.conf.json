@@ -28,7 +28,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis", "msi"],
-    "icon": ["icons/icon.png"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
     "shortDescription": "Zero-code local multi-silicon ML training & comparison studio for teachers and students",
     "longDescription": "MLCraft executes end-to-end ML pipelines across all 5 paradigms with multi-day resumable checkpointing, zero-raw-data privacy-gated LLM advisors, local simulated federated learning, and Windows ML / ONNX Runtime model comparison.",
     "windows": {
