@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mlcraft.dev/schemas/metadata-profile.schema.json",
+  "title": "MetadataProfile",
+  "description": "Strict metadata-only dataset summary safe for external LLM API transmission. Contains zero raw rows, raw text, raw images, raw audio, or PII.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "profileFamily",
+    "paradigm",
+    "task",
+    "modality",
+    "modelId",
+    "anonymized",
+    "rowOrItemCount",
+    "summaryStats",
+    "columnStats"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "profileFamily": {
+      "type": "string",
+      "enum": [
+        "linear_distance_mlp",
+        "tree_ensembles",
+        "unsupervised",
+        "semi_supervised",
+        "vision",
+        "nlp_text",
+        "audio",
+        "reinforcement_learning"
+      ]
+    },
+    "paradigm": {
+      "type": "string",
+      "enum": ["supervised", "unsupervised", "semi_supervised", "self_supervised", "reinforcement_learning"]
+    },
+    "task": { "type": "string" },
+    "modality": {
+      "type": "string",
+      "enum": ["tabular", "vision", "text", "audio", "rl_environment"]
+    },
+    "modelId": { "type": "string" },
+    "anonymized": { "type": "boolean" },
+    "rowOrItemCount": { "type": "integer", "minimum": 0 },
+    "summaryStats": {
+      "type": "object",
+      "additionalProperties": { "type": ["number", "string", "boolean", "null", "array", "object"] }
+    },
+    "columnStats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "dtype", "missingPct"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "dtype": { "type": "string" },
+          "missingPct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "cardinality": { "type": "integer", "minimum": 0 },
+          "zeroVariance": { "type": "boolean" },
+          "duplicatePct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "skewness": { "type": ["number", "null"] },
+          "kurtosis": { "type": ["number", "null"] },
+          "iqrOutlierPct": { "type": ["number", "null"] },
+          "zscoreOutlierPct": { "type": ["number", "null"] },
+          "min": { "type": ["number", "null"] },
+          "max": { "type": ["number", "null"] },
+          "mean": { "type": ["number", "null"] },
+          "std": { "type": ["number", "null"] },
+          "vif": { "type": ["number", "null"] },
+          "mutualInfo": { "type": ["number", "null"] },
+          "singleFeatureAuc": { "type": ["number", "null"] },
+          "missingTargetCorr": { "type": ["number", "null"] },
+          "ksShift": { "type": ["number", "null"] },
+          "psiShift": { "type": ["number", "null"] },
+          "monotonicIdSuspected": { "type": "boolean" },
+          "leakageSuspected": { "type": "boolean" }
+        }
+      }
+    },
+    "targetInfo": {
+      "type": ["object", "null"],
+      "properties": {
+        "column": { "type": "string" },
+        "kind": { "type": "string", "enum": ["binary", "multiclass", "continuous", "none"] },
+        "classRatios": { "type": "object", "additionalProperties": { "type": "number" } },
+        "minorityClassPct": { "type": ["number", "null"] },
+        "skewness": { "type": ["number", "null"] },
+        "hasZeros": { "type": "boolean" },
+        "outlierRatio": { "type": ["number", "null"] }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

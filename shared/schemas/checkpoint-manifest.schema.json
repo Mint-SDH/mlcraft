@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mlcraft.dev/schemas/checkpoint-manifest.schema.json",
+  "title": "CheckpointManifest",
+  "description": "Atomic rolling checkpoint metadata for multi-day (24h-168h+) resumable training runs.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "runId",
+    "checkpointId",
+    "tag",
+    "createdAtUtc",
+    "paradigm",
+    "modelId",
+    "globalStep",
+    "flRound",
+    "epoch",
+    "cumulativeElapsedSecs",
+    "streamByteCursor",
+    "streamRowCursor",
+    "prngSeed",
+    "virtualClientIndices",
+    "sha256",
+    "artifactPath"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "runId": { "type": "string" },
+    "checkpointId": { "type": "string" },
+    "tag": { "type": "string", "enum": ["latest", "best_validation", "rolling"] },
+    "createdAtUtc": { "type": "string", "format": "date-time" },
+    "paradigm": { "type": "string" },
+    "modelId": { "type": "string" },
+    "globalStep": { "type": "integer", "minimum": 0 },
+    "flRound": { "type": "integer", "minimum": 0 },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "cumulativeElapsedSecs": { "type": "number", "minimum": 0 },
+    "validationScore": { "type": ["number", "null"] },
+    "validationMetricName": { "type": ["string", "null"] },
+    "streamByteCursor": { "type": "integer", "minimum": 0 },
+    "streamRowCursor": { "type": "integer", "minimum": 0 },
+    "prngSeed": { "type": "integer", "minimum": 0 },
+    "virtualClientIndices": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "optimizerStatePresent": { "type": "boolean" },
+    "lrSchedulerStatePresent": { "type": "boolean" },
+    "sha256": { "type": "string", "minLength": 64, "maxLength": 64 },
+    "artifactPath": { "type": "string" }
+  }
+}

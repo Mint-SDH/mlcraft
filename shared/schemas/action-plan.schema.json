@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mlcraft.dev/schemas/action-plan.schema.json",
+  "title": "ActionPlan",
+  "description": "Structured cleaning, feature selection, augmentation, or RL policy plan returned by the metadata-only LLM advisor or offline heuristics.",
+  "type": "object",
+  "required": ["schemaVersion", "stage", "modelId", "source", "summary", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "stage": {
+      "type": "string",
+      "enum": ["cleaning", "feature_selection", "modality_policy", "rl_state_policy"]
+    },
+    "modelId": { "type": "string" },
+    "source": {
+      "type": "string",
+      "enum": ["gemini", "openai", "anthropic", "openrouter", "ollama", "offline_heuristic", "manual"]
+    },
+    "summary": { "type": "string", "minLength": 1 },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "action", "target", "enabled", "priority", "explanation"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "params": { "type": "object" },
+          "enabled": { "type": "boolean" },
+          "priority": { "type": "string", "enum": ["critical", "recommended", "optional"] },
+          "explanation": { "type": "string", "minLength": 10 },
+          "origin": { "type": "string", "enum": ["api", "heuristic", "user"] }
+        }
+      }
+    }
+  }
+}

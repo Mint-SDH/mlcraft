@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mlcraft.dev/schemas/mlbundle-manifest.schema.json",
+  "title": "MlBundleManifest",
+  "description": "Manifest stored inside native .mlbundle (zip + zstd) self-contained model archives.",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "modelId",
+    "displayName",
+    "paradigm",
+    "task",
+    "modality",
+    "createdAtUtc",
+    "framework",
+    "weightsFile",
+    "inputSchema",
+    "outputSchema",
+    "primaryMetrics"
+  ],
+  "properties": {
+    "formatVersion": { "type": "string", "const": "1.0.0" },
+    "modelId": { "type": "string" },
+    "displayName": { "type": "string" },
+    "paradigm": {
+      "type": "string",
+      "enum": ["supervised", "unsupervised", "semi_supervised", "self_supervised", "reinforcement_learning"]
+    },
+    "task": { "type": "string" },
+    "modality": {
+      "type": "string",
+      "enum": ["tabular", "vision", "text", "audio", "rl_environment"]
+    },
+    "createdAtUtc": { "type": "string", "format": "date-time" },
+    "framework": { "type": "string" },
+    "weightsFile": { "type": "string" },
+    "preprocessingDagFile": { "type": ["string", "null"] },
+    "inputSchema": { "type": "object" },
+    "outputSchema": { "type": "object" },
+    "trainingMetadata": { "type": "object" },
+    "primaryMetrics": { "type": "object" }
+  }
+}

@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package mlcraft.fl.v1;
+
+// Local Simulated Federated Learning Coordinator <-> Worker RPC contract.
+// Large tensors and data batches travel over Arrow IPC Shared Memory
+// (CreateFileMappingW); only lightweight handles & metadata cross gRPC/pipes.
+
+service FlCoordinator {
+  rpc RegisterWorker (WorkerInfo) returns (WorkerRegistration);
+  rpc ReportBenchmark (BenchmarkResult) returns (BenchmarkAck);
+  rpc PullClientShard (ShardRequest) returns (ShardAssignment);
+  rpc SubmitClientUpdate (ClientUpdate) returns (UpdateAck);
+  rpc Heartbeat (WorkerHeartbeat) returns (CoordinatorCommand);
+}
+
+message WorkerInfo {
+  string worker_id = 1;
+  string device_kind = 2;      // dgpu_nvidia | dgpu_amd | dgpu_intel | igpu | cpu_all
+  string backend = 3;          // pytorch_cuda13 | pytorch_rocm10 | pytorch_xpu | burn_wgpu | burn_flex | tabular_omp
+  string adapter_luid = 4;
+  string adapter_name = 5;
+  uint64 dedicated_vram_bytes = 6;
+  uint64 shared_mem_bytes = 7;
+  uint32 logical_threads = 8;
+}
+
+message WorkerRegistration {
+  string session_id = 1;
+  string run_id = 2;
+  uint32 target_utilization_pct = 3;  // 80 Balanced, 92 Aggressive, 98 Max Turbo
+  uint32 max_kernel_slice_ms = 4;     // <= 500ms Windows TDR safety guard
+}
+
+message BenchmarkResult {
+  string worker_id = 1;
+  double samples_per_sec = 2;
+  double ms_per_step = 3;
+  uint64 peak_mem_bytes = 4;
+}
+
+message BenchmarkAck {
+  double assigned_throughput_weight = 1;
+  uint32 assigned_clients_per_round = 2;
+}
+
+message ShardRequest {
+  string worker_id = 1;
+  uint64 round_id = 2;
+}
+
+message ShardAssignment {
+  bool stop_training = 1;
+  bool pause_requested = 2;
+  uint64 round_id = 3;
+  uint32 client_id = 4;
+  string shm_mapping_name = 5;
+  uint64 row_offset = 6;
+  uint64 row_count = 7;
+  string global_weights_path = 8;
+  string fl_algorithm = 9;           // fedavg | fedprox | fedasync
+  double proximal_mu = 10;
+  uint64 local_epochs = 11;
+  uint64 seed = 12;
+}
+
+message ClientUpdate {
+  string worker_id = 1;
+  uint64 round_id = 2;
+  uint32 client_id = 3;
+  uint64 num_samples = 4;
+  uint64 base_round_id = 5;          // For staleness-aware FedAsync weighting
+  string delta_weights_path = 6;
+  double train_loss = 7;
+  double val_metric = 8;
+  uint64 elapsed_ms = 9;
+}
+
+message UpdateAck {
+  bool accepted = 1;
+  uint64 new_global_round = 2;
+  bool checkpoint_now = 3;
+}
+
+message WorkerHeartbeat {
+  string worker_id = 1;
+  uint64 global_step = 2;
+  double gpu_temp_c = 3;
+  double vram_used_pct = 4;
+  double ram_used_pct = 5;
+  double current_samples_per_sec = 6;
+}
+
+message CoordinatorCommand {
+  string action = 1;                 // continue | throttle_soft | pause | checkpoint | abort
+  uint32 duty_cycle_pct = 2;         // 100 normal, reduced during thermal guard
+}

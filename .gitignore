@@ -1,0 +1,38 @@
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+target/
+
+# Python Workers
+workers/.venv/
+workers/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime Data / Checkpoints / Caches
+*.db
+*.db-wal
+*.db-shm
+*.mlbundle
+*.arrow
+*.parquet.cache
+checkpoints/
+runtime_packs/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MLCraft",
+  "version": "0.1.0",
+  "identifier": "com.mintsdh.mlcraft",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "MLCraft — Local Multi-Silicon ML Studio",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1100,
+        "minHeight": 720,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset:; connect-src 'self' http://localhost:1420 http://127.0.0.1:11434"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": ["icons/icon.png"],
+    "shortDescription": "Zero-code local multi-silicon ML training & comparison studio for teachers and students",
+    "longDescription": "MLCraft executes end-to-end ML pipelines across all 5 paradigms with multi-day resumable checkpointing, zero-raw-data privacy-gated LLM advisors, local simulated federated learning, and Windows ML / ONNX Runtime model comparison.",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "headerImage": null
+      },
+      "wix": {
+        "language": "en-US"
+      }
+    }
+  }
+}
